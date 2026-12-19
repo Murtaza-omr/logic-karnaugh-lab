@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مختبر الدوائر المنطقية وخرائط كارناف | Logic Circuit &amp; Karnaugh Lab — المبرمج مرتضى</title>
+<meta name="description" content="Real Boolean minimization in your browser: Quine-McCluskey prime implicants, essential implicants, exact minimal SOP/POS cover, Karnaugh maps, truth tables, gate circuit diagram and Verilog/VHDL export. By Programmer Mortada.">
+<style>
+:root{--bg:#060b18;--bg2:#0c1531;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.14);--txt:#eef2ff;--mut:#a7b2d8;--acc:#7c5cff;--acc2:#00d4ff;--acc3:#ff4d6d;--ok:#2ee6a8;--warn:#ffc24d;--bad:#ff5d5d;--r:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(1000px 600px at 85% -10%,#1d2a6e 0,transparent 60%),radial-gradient(900px 500px at 0% 110%,#063a4d 0,transparent 55%),linear-gradient(160deg,var(--bg),var(--bg2));color:var(--txt);min-height:100vh;overflow-x:hidden}
+a{color:var(--acc2)}button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1220px;margin:0 auto;padding:18px 16px 90px}
+header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:20px 22px;background:var(--card);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(14px);animation:rise .6s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.brand{display:flex;gap:14px;align-items:center;min-width:0}
+.logo{width:58px;height:58px;flex:0 0 auto}
+.logo .sig{stroke-dasharray:60;stroke-dashoffset:60;animation:dash 2.6s ease-in-out infinite}
+@keyframes dash{0%{stroke-dashoffset:60}55%{stroke-dashoffset:0}100%{stroke-dashoffset:-60}}
+.logo .dot{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+h1{margin:0;font-size:clamp(20px,3.4vw,30px);line-height:1.25}
+.sub{color:var(--mut);margin-top:4px;font-size:14px}
+.credit{font-weight:700;background:linear-gradient(90deg,var(--acc2),var(--acc3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.langBtn{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:999px;padding:10px 18px;font-weight:700;transition:transform .2s,border-color .2s}
+.langBtn:hover{transform:translateY(-2px);border-color:var(--acc2)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-top:18px;backdrop-filter:blur(12px);animation:rise .6s ease both}
+section.card h2{margin:0 0 6px;font-size:19px;display:flex;gap:10px;align-items:center}
+.hint{color:var(--mut);font-size:13.5px;line-height:1.7;margin:0 0 14px}
+.ico{width:26px;height:26px;flex:0 0 auto}
+.ico .anim{transform-origin:center;transition:transform .35s}
+section.card:hover .ico .anim{transform:rotate(14deg) scale(1.12)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px}
+.kpi{background:linear-gradient(150deg,var(--card2),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:16px;padding:14px;position:relative;overflow:hidden;transition:transform .25s}
+.kpi:hover{transform:translateY(-3px)}
+.kpi::after{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--acc),var(--acc2))}
+.kpi .v{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--mut);font-size:12.5px;margin-top:3px;line-height:1.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+textarea,input,select{width:100%;background:rgba(0,0,0,.28);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-family:inherit;font-size:16px}
+input.mono,textarea.mono{direction:ltr;text-align:left;font-family:Consolas,monospace}
+label.fl{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px;font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1}.row>.shrink{flex:0 0 auto}
+.btn{background:linear-gradient(90deg,var(--acc),#4d7cff);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:800;font-size:14.5px;transition:transform .2s,box-shadow .2s;box-shadow:0 8px 24px rgba(124,92,255,.35)}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:var(--card2);color:var(--txt);border:1px solid var(--line);box-shadow:none;font-weight:700}
+.btn.small{padding:10px 15px;font-size:13px;min-height:40px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{border:1px solid var(--line);background:var(--card2);color:var(--txt);border-radius:999px;padding:10px 15px;font-size:13px;font-weight:600;transition:all .2s;min-height:40px}
+.chip:active,.btn:active{transform:scale(.97)}
+span.chip{cursor:default;display:inline-flex;align-items:center}
+button:focus-visible,input:focus-visible,.kcellbtn:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
+.chip.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#06101f;border-color:transparent}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:start;font-variant-numeric:tabular-nums}
+th{color:var(--mut);font-weight:700}
+.tblwrap{overflow-x:auto;max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:14px}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:7px;vertical-align:-1px}
+.bar{height:12px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.verdict{border-radius:14px;padding:14px 16px;font-weight:700;line-height:1.9;border:1px solid var(--line);background:rgba(0,0,0,.22)}
+.verdict.good{border-color:var(--ok)}.verdict.mid{border-color:var(--warn)}.verdict.weak{border-color:var(--bad)}
+.log{font-size:12.5px;color:var(--mut);line-height:1.9;max-height:170px;overflow:auto}
+.expr{font-family:Consolas,monospace;font-size:clamp(16px,2.6vw,22px);font-weight:800;direction:ltr;text-align:left;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:14px;padding:16px;word-break:break-word;line-height:1.7}
+.expr .term{border-radius:8px;padding:1px 6px;transition:background .2s}
+.kmap{display:inline-block;margin:6px 14px 6px 0;vertical-align:top}
+.kmap table{width:auto;border-collapse:separate;border-spacing:3px}
+.kmap th,.kmap td{border:1px solid var(--line);border-radius:9px;text-align:center;padding:0}
+.kmap th{background:rgba(255,255,255,.05);color:var(--mut);font-family:Consolas,monospace;font-size:12px;padding:5px 8px}
+.kcell{width:52px;height:52px;background:rgba(0,0,0,.25);cursor:pointer;position:relative;transition:transform .15s,background .2s;font-weight:800;font-size:17px}
+.kcell:hover{transform:scale(1.07)}
+.kcell.one{background:rgba(46,230,168,.16)}
+.kcell.dc{color:var(--warn)}
+.kcell .idx{position:absolute;top:2px;inset-inline-start:5px;font-size:9.5px;color:var(--mut);font-weight:600}
+.kcell .dots{position:absolute;bottom:2px;left:2px;right:2px;display:flex;gap:2px;justify-content:center;flex-wrap:wrap}
+.kcell .dots i{width:7px;height:7px;border-radius:50%;display:block;flex:0 0 auto}
+.kcellbtn{width:100%;height:100%;min-height:50px;background:none;border:0;color:inherit;font:inherit;font-weight:800;font-size:17px;cursor:pointer;position:relative;padding:0}
+#kmapBox{overflow-x:auto;padding-bottom:4px}
+.tt td.fcell{cursor:pointer;font-weight:800;text-align:center}
+.tt td.fcell:hover{background:rgba(255,255,255,.08)}
+.tt td.one{color:var(--ok)}.tt td.dc{color:var(--warn)}
+pre.code{direction:ltr;text-align:left;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:13px;overflow-x:auto;line-height:1.7;margin:0}
+footer{margin-top:22px;text-align:center;color:var(--mut);font-size:13.5px;line-height:2}
+footer a{font-weight:700;text-decoration:none}
+.svgwrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.22);padding:8px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+/* Sabouna */
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:64px;height:64px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ff7a7a,#e01e2b 65%,#a30f1c);box-shadow:0 12px 30px rgba(224,30,43,.5);z-index:60;transition:transform .2s}
+#sabBtn:hover{transform:scale(1.08)}
+#sabBtn .eye{position:absolute;top:22px;width:13px;height:16px;background:#fff;border-radius:50%;overflow:hidden}
+#sabBtn .eye.l{left:15px}#sabBtn .eye.r{right:15px}
+#sabBtn .pupil{position:absolute;left:50%;top:50%;width:6.5px;height:6.5px;margin:-3.25px;background:#111;border-radius:50%}
+#sabPanel{visibility:hidden;position:fixed;bottom:96px;inset-inline-end:20px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 130px));display:flex;flex-direction:column;background:rgba(13,18,40,.97);border:1px solid var(--line);border-radius:20px;z-index:61;opacity:0;pointer-events:none;transform:translateY(14px) scale(.98);transition:all .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 24px 60px rgba(0,0,0,.55)}
+#sabPanel.open{opacity:1;pointer-events:auto;transform:none;visibility:visible}
+#sabHead{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);font-weight:800}
+#sabHead button{background:none;border:0;color:var(--txt);font-size:18px}
+#sabMsgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px;font-size:13.5px;line-height:1.75}
+.msg{max-width:88%;padding:10px 13px;border-radius:15px;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:var(--card2);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:linear-gradient(90deg,var(--acc),#4d7cff);align-self:flex-end;border-bottom-right-radius:4px}
+#sabQuick{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
+#sabQuick button{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:999px;padding:9px 13px;font-size:12px;min-height:38px}
+#sabForm{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
+#sabForm input{flex:1}
+#sabForm button{background:linear-gradient(90deg,#e01e2b,#ff4d6d);color:#fff;border:0;border-radius:12px;padding:0 18px;font-weight:800}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 60 60" aria-hidden="true"><rect x="14" y="16" width="24" height="28" rx="4" fill="rgba(124,92,255,.25)" stroke="#7c5cff" stroke-width="2.5"/><path d="M38 22h8M38 38h8M6 22h8M6 38h8" stroke="#00d4ff" stroke-width="2.5"/><polyline class="sig" points="2,50 14,50 14,42 26,42 26,50 38,50 38,42 50,42 50,50 58,50" fill="none" stroke="#2ee6a8" stroke-width="2.5"/><circle class="dot" cx="46" cy="22" r="3" fill="#ff4d6d"/><circle class="dot" cx="46" cy="38" r="3" fill="#ffc24d"/></svg>
+    <div>
+      <h1 id="tTitle"></h1>
+      <div class="sub" id="tSub"></div>
+      <div class="sub"><span class="credit" id="tCredit"></span></div>
+    </div>
+  </div>
+  <button class="langBtn" id="langBtn" type="button">English</button>
+</header>
+
+<section class="card" id="dashCard">
+  <h2><svg class="ico" viewBox="0 0 24 24"><g class="anim"><rect x="3" y="12" width="4" height="8" rx="1" fill="#00d4ff"/><rect x="10" y="7" width="4" height="13" rx="1" fill="#7c5cff"/><rect x="17" y="3" width="4" height="17" rx="1" fill="#ff4d6d"/></g></svg><span id="tDash"></span></h2>
+  <p class="hint" id="tDashHint"></p>
+  <div class="kpis" id="kpis"></div>
+  <div class="verdict" id="verdict" style="margin-top:14px"></div>
+</section>
+
+<section class="card">
+  <h2><svg class="ico" viewBox="0 0 24 24"><g class="anim"><path d="M4 5h10v14H4z" fill="none" stroke="#00d4ff" stroke-width="2"/><path d="M14 9h6M14 15h6M1 9h3M1 15h3" stroke="#2ee6a8" stroke-width="2"/></g></svg><span id="tFuncT"></span></h2>
+  <p class="hint" id="tFuncHint"></p>
+  <label class="fl" id="tVarsL"></label>
+  <div class="chips" id="varChips"></div>
+  <div class="grid2">
+    <div>
+      <label class="fl" id="tMintermL" for="mintermIn"></label>
+      <input class="mono" id="mintermIn" placeholder="1, 3, 5, 7">
+      <label class="fl" id="tDcL" for="dcIn"></label>
+      <input class="mono" id="dcIn" placeholder="0, 2">
+      <div class="row" style="margin-top:12px"><button class="btn small" id="applyTerms" type="button"></button><button class="btn ghost small shrink" id="clearBtn" type="button"></button></div>
+    </div>
+    <div>
+      <label class="fl" id="tExprL" for="exprIn"></label>
+      <input class="mono" id="exprIn" placeholder="A·B + ¬C·D">
+      <p class="hint" id="tExprHint" style="margin-top:8px"></p>
+      <div class="row"><button class="btn small" id="applyExpr" type="button"></button></div>
+    </div>
+  </div>
+  <label class="fl" id="tSamplesL"></label>
+  <div class="chips" id="sampleChips"></div>
+  <div class="verdict" id="funcMsg" style="margin-top:14px;display:none" role="status" aria-live="polite"></div>
+</section>
+
+<section class="card">
+  <h2><svg class="ico" viewBox="0 0 24 24"><g class="anim"><path d="M5 4h14v16H5z" fill="none" stroke="#ffc24d" stroke-width="2"/><path d="M5 9h14M5 14h14M12 4v16" stroke="#ffc24d" stroke-width="1.6"/></g></svg><span id="tResultT"></span></h2>
+  <p class="hint" id="tResultHint"></p>
+  <label class="fl" id="tSopL"></label>
+  <div class="expr" id="sopExpr"></div>
+  <label class="fl" id="tPosL"></label>
+  <div class="expr" id="posExpr"></div>
+  <div class="grid2" style="margin-top:16px">
+    <div>
+      <label class="fl" id="tCompareL"></label>
+      <div class="tblwrap"><table id="compareTbl"></table></div>
+    </div>
+    <div>
+      <label class="fl" id="tPiL"></label>
+      <div class="tblwrap"><table id="piTbl"></table></div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><svg class="ico" viewBox="0 0 24 24"><g class="anim"><rect x="3" y="3" width="8" height="8" rx="2" fill="#2ee6a8"/><rect x="13" y="3" width="8" height="8" rx="2" fill="rgba(255,255,255,.25)"/><rect x="3" y="13" width="8" height="8" rx="2" fill="rgba(255,255,255,.25)"/><rect x="13" y="13" width="8" height="8" rx="2" fill="#ff4d6d"/></g></svg><span id="tKmapT"></span></h2>
+  <p class="hint" id="tKmapHint"></p>
+  <div id="kmapBox" dir="ltr" style="text-align:left"></div>
+  <div class="chips" id="groupLegend"></div>
+</section>
+
+<div class="grid2">
+<section class="card">
+  <h2><svg class="ico" viewBox="0 0 24 24"><g class="anim"><path d="M4 4h16M4 4v16M4 12h16M4 20h16M12 4v16" stroke="#00d4ff" stroke-width="1.8" fill="none"/></g></svg><span id="tTtT"></span></h2>
+  <p class="hint" id="tTtHint"></p>
+  <div class="tblwrap" dir="ltr"><table class="tt" id="ttTbl"></table></div>
+</section>
+<section class="card">
+  <h2><svg class="ico" viewBox="0 0 24 24"><g class="anim"><circle cx="6" cy="6" r="3" fill="#00d4ff"/><circle cx="18" cy="12" r="3" fill="#7c5cff"/><circle cx="6" cy="18" r="3" fill="#2ee6a8"/><path d="M8.5 7.5 15.5 11M8.5 16.5 15.5 13" stroke="#a7b2d8" stroke-width="1.8"/></g></svg><span id="tCircuitT"></span></h2>
+  <p class="hint" id="tCircuitHint"></p>
+  <div class="svgwrap" id="circuitBox" dir="ltr"></div>
+  <label class="fl" id="tHdlL"></label>
+  <pre class="code" id="hdlOut"></pre>
+  <div class="row" style="margin-top:12px">
+    <button class="btn ghost small" id="copySop" type="button"></button>
+    <button class="btn ghost small" id="copyHdl" type="button"></button>
+    <button class="btn ghost small" id="expJson" type="button"></button>
+    <button class="btn ghost small" id="expCsv" type="button"></button>
+  </div>
+</section>
+</div>
+
+<section class="card">
+  <h2><svg class="ico" viewBox="0 0 24 24"><g class="anim"><path d="M12 3v18M5 8l7-5 7 5" stroke="#ff4d6d" stroke-width="2" fill="none"/></g></svg><span id="tHistT"></span></h2>
+  <p class="hint" id="tHistHint"></p>
+  <div class="row"><button class="btn small shrink" id="saveBtn" type="button"></button><button class="btn ghost small shrink" id="clearHist" type="button"></button></div>
+  <div class="tblwrap" style="margin-top:12px"><table id="histTbl"></table></div>
+  <label class="fl" id="tLogT"></label>
+  <div class="log" id="logBox"></div>
+</section>
+
+<footer id="footBox"></footer>
+</div>
+
+<button id="sabBtn" type="button" aria-label="Sabouna AI" aria-expanded="false" aria-controls="sabPanel"><span class="eye l"><span class="pupil"></span></span><span class="eye r"><span class="pupil"></span></span></button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI">
+  <div id="sabHead"><span id="sabTitle">🔴 صابونة AI</span><button id="sabClose" type="button" aria-label="Close">✕</button></div>
+  <div id="sabMsgs" aria-live="polite"></div>
+  <div id="sabQuick"></div>
+  <form id="sabForm"><input id="sabInput" autocomplete="off"><button type="submit" id="sabSend" aria-label="Send">➤</button></form>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const VARS=["A","B","C","D","E","F"];
+function colorOf(i){return `hsl(${Math.round((i*137.508)%360)} 85% 65%)`;} // golden-angle hues: unique per term
+function outName(){return state.n>=6?"Y":"F";} // avoid clashing with variable F
+let lang="ar";
+let state={n:4,vals:new Array(16).fill(0)};
+state.vals=[0,1,1,1,1,1,1,1,0,0,0,1,0,0,0,1]; // 7-seg segment a (BCD) default sample
+let R=null; // computed result
+let activeSample=0;
+const prevKpi={};
+const logLines=[];
+function logEv(ar,en){logLines.unshift({time:new Date().toLocaleTimeString(lang==="ar"?"ar-EG":"en-GB"),ar,en});if(logLines.length>40)logLines.pop();renderLog();}
+function renderLog(){$("logBox").innerHTML=logLines.map(l=>"<div>"+esc(l.time+" — "+(lang==="ar"?l.ar:l.en))+"</div>").join("");}
+
+/* ================= i18n ================= */
+const T={
+ar:{title:"مختبر الدوائر المنطقية وخرائط كارناف",sub:"تبسيط بولي حقيقي: Quine-McCluskey + تضمينات أولية وأساسية + تغطية دنيا دقيقة + خريطة كارناف + مخطط بوابات",credit:"المبرمج مرتضى / Programmer Mortada",langBtn:"English",
+dash:"لوحة التحكم الحقيقية",dashHint:"كل رقم محسوب فعلياً من دالتك الحالية وخوارزمية التبسيط — يتحدث فوراً مع كل نقرة، بلا أرقام زينة.",
+funcT:"1) دالتك المنطقية",funcHint:"انقر أي خلية في خريطة كارناف أو جدول الحقيقة للتبديل بين 0 و1 وX (لا يهم)، أو أدخل أرقام الحدود الصغرى، أو اكتب تعبيراً بولياً. كل الحساب محلي في متصفحك.",
+varsL:"عدد المتغيرات",mintermL:"الحدود الصغرى Σm (أرقام مفصولة بفواصل)",dcL:"لا يهم Σd (اختياري)",applyTerms:"طبّق الحدود",clear:"تصفير الكل",
+exprL:"أو تعبير بولي",exprHint:"المتغيرات A–F. الأولوية: النفي ¬ ! ' ثم AND (· * التجاور) ثم XOR (⊕ ^) ثم OR (+). أقواس مدعومة. مثال: A·B + ¬C·D — تطبيق التعبير يعرّف كل الخلايا (يمحو X).",applyExpr:"حوّل التعبير إلى دالة",
+samplesL:"أمثلة حقيقية جاهزة للتجربة",resultT:"2) التبسيط الدقيق (Quine-McCluskey)",resultHint:"التضمينات الأولية تُستخرج بدمج الحدود المتجاورة، والأساسية تُفرض لأنها تغطي حداً لا يغطيه غيرها، ثم تُختار التغطية الدنيا الدقيقة (أقل حدود ثم أقل حرفيات) ببحث شامل — ليست تقريباً.",
+sopL:"الصيغة الدنيا SOP (مجموع جداءات)",posL:"الصيغة الدنيا POS (جداء مجاميع)",
+compareL:"مقارنة حقيقية: قبل وبعد التبسيط",piL:"التضمينات الأولية Prime Implicants",
+kmapT:"3) خريطة كارناف",kmapHint:"ترتيب Gray الحقيقي بحيث كل خليتين متجاورتين (حتى عبر الحواف) تختلفان بمتغير واحد. النقاط الملوّنة أسفل كل خلية هي مجموعات التغطية الدنيا التي تغطيها. انقر الخلية للتبديل 0 ← 1 ← X.",
+ttT:"4) جدول الحقيقة",ttHint:"انقر قيمة F لتبديلها بين 0 و1 وX. كل تغيير يعيد التبسيط فوراً.",
+circuitT:"5) مخطط البوابات وكود HDL",circuitHint:"مخطط حقيقي مرسوم من الصيغة الدنيا SOP: بوابات NOT للمتغيرات المنفية، وAND لكل حد متعدد الحرفيات، وOR أخيرة عند تعدد الحدود. عدّ البوابات باتفاقية: NOT مشتركة لكل متغير، وبوابة AND/OR متعددة المداخل تُحسب واحدة. كود Verilog/VHDL مولّد من نفس الصيغة.",
+hdlL:"Verilog / VHDL جاهز للنسخ",copySop:"نسخ الصيغة SOP",copyHdl:"نسخ كود HDL",copied:"نُسخ ✓",verdictAllX:"كل الخلايا «لا يهم» X: الخرج غير معرّف لأي إدخال، فأي صيغة ثابتة تنفيذ صالح — عرّف خلايا أولاً.",verdictNoMin:"لا حدود صغرى معرّفة (الباقي X): تنفيذ F = 0 صالح، لكن الخرج عند X غير ملزَم.",verdictNoMax:"لا حدود كبرى معرّفة (الباقي X): تنفيذ F = 1 صالح، لكن الخرج عند X غير ملزَم.",cellAria:(m,v)=>`الحد ${m}، القيمة ${v}، فعّل للتبديل`,storageErr:"تعذّر الحفظ في متصفحك (التخزين محظور أو ممتلئ) — لم يُحفظ شيء.",expJson:"تصدير JSON",expCsv:"تصدير جدول الحقيقة CSV",
+histT:"6) تصاميم محفوظة وسجل الأحداث",histHint:"احفظ التصميم الحالي محلياً في متصفحك وقارنه بغيره (آخر 30 تصميماً): الحدود والحرفيات والبوابات قبل/بعد. التصاميم المحفوظة لا تُرسل لأي خادم؛ أسئلة صابونة العامة فقط تُرسل لموقع صابونة.",save:"احفظ التصميم الحالي",clearHist:"مسح المحفوظة",logT:"سجل الأحداث",
+kVars:"متغيرات",kMin:"حدود صغرى (1)",kDc:"لا يهم (X)",kPi:"تضمينات أولية",kEss:"أساسية منها",kTerms:"حدود SOP الدنيا",kLit:"حرفيات SOP: قبل ← بعد",kGates:"بوابات SOP الدنيا",kRed:"خفض حرفيات SOP",
+thForm:"الصيغة",thTerms:"حدود",thLit:"حرفيات",thGates:"بوابات",thInputs:"مداخل بوابات",
+fCanon:"القياسية SOP (بلا تبسيط)",fSop:"الدنيا SOP",fPos:"الدنيا POS",
+thPi:"التضمين الأولي",thCovers:"يغطي الحدود",thEss:"أساسي؟",thUsed:"في التغطية؟",yes:"نعم ⭐",no:"لا",
+thSave:"الوقت",thFunc:"الدالة",thRes:"النتيجة الدنيا",thLoad:"",load:"تحميل",del:"حذف",noHist:"لا تصاميم محفوظة بعد — احفظ الحالي للمقارنة.",
+samples:["مقطع a في عارض 7 مقاطع (BCD)","تصويت الأغلبية (5 متغيرات)","حمل الجامع الكامل Full Adder","كاشف أعداد أولية 4-بت","إنذار حريق: A وحده أو B·C معاً"],
+verdict:(a,b,c)=>b>c?`دالتك فيها ${a} حداً صغرياً. التبسيط الدقيق خفض حرفيات SOP من ${b} إلى ${c} — مداخل بوابات أقل عادة.`: `دالتك فيها ${a} حداً صغرياً، والصيغة القياسية أصلاً دنيا بالحرفيات (${b}) — لا خفض ممكناً هنا.`,
+verdictZero:"الدالة صفر دائماً (F = 0): لا حاجة لأي بوابة. انقر خلايا الخريطة لجعلها 1.",
+verdictOne:"الدالة واحد دائماً (F = 1): سلك مباشر إلى التغذية، بلا بوابات.",
+msgBadNums:"أرقام غير صالحة: استخدم أعداداً صحيحة بين 0 و",msgOverlap:"تداخل: الحد نفسه لا يمكن أن يكون 1 وX معاً — أزل التكرار.",msgExprErr:"خطأ في التعبير: ",msgApplied:"طُبّقت الدالة وأُعيد التبسيط.",msgCleared:"صُفّرت الدالة (F = 0).",msgCopied:"نُسخت الصيغة إلى الحافظة.",msgSaved:"حُفظ التصميم محلياً.",kmap6:"خريطة كارناف تُرسم حتى 5 متغيرات؛ مع 6 متغيرات يبقى تبسيط Quine-McCluskey وجدول الحقيقة كاملين ودقيقين.",
+foot:"هندسة كمبيوتر — كل الحساب محلي في متصفحك على دالتك الحقيقية"},
+en:{title:"Logic Circuit & Karnaugh Lab",sub:"Real Boolean minimization: Quine-McCluskey + prime & essential implicants + exact minimal cover + Karnaugh map + gate diagram",credit:"Programmer Mortada / المبرمج مرتضى",langBtn:"العربية",
+dash:"Live Real Dashboard",dashHint:"Every number is computed from your current function and the minimization algorithm — it updates instantly with every click, no decorative figures.",
+funcT:"1) Your Boolean function",funcHint:"Click any Karnaugh cell or truth-table row to cycle 0 → 1 → X (don't care), type minterm numbers, or write a Boolean expression. All computation is local in your browser.",
+varsL:"Number of variables",mintermL:"Minterms Σm (comma-separated)",dcL:"Don't cares Σd (optional)",applyTerms:"Apply terms",clear:"Clear all",
+exprL:"Or a Boolean expression",exprHint:"Variables A–F. Precedence: NOT ¬ ! ' then AND (· * juxtaposition) then XOR (⊕ ^) then OR (+). Parentheses supported. Example: A·B + ¬C·D — applying an expression defines every cell (clears X).",applyExpr:"Convert expression",
+samplesL:"Real ready-made examples",resultT:"2) Exact minimization (Quine-McCluskey)",resultHint:"Prime implicants come from merging adjacent terms, essential ones are forced because they alone cover some minterm, then the exact minimal cover (fewest terms, then fewest literals) is found by exhaustive search — not an approximation.",
+sopL:"Minimal SOP (sum of products)",posL:"Minimal POS (product of sums)",
+compareL:"Real comparison: before vs after",piL:"Prime implicants",
+kmapT:"3) Karnaugh map",kmapHint:"True Gray-code order: adjacent cells (even across edges) differ in one variable. Coloured dots under each cell are the minimal-cover groups covering it. Click a cell to cycle 0 → 1 → X.",
+ttT:"4) Truth table",ttHint:"Click the F value to cycle 0 → 1 → X. Every change re-minimizes instantly.",
+circuitT:"5) Gate diagram & HDL code",circuitHint:"A real diagram drawn from the minimal SOP: NOT gates for inverted variables, an AND per multi-literal term, final OR when there are several terms. Gate counting convention: one shared NOT per variable; a multi-input AND/OR counts as one gate. Verilog/VHDL generated from the same expression.",
+hdlL:"Copy-ready Verilog / VHDL",copySop:"Copy SOP expression",copyHdl:"Copy HDL code",copied:"Copied ✓",verdictAllX:"Every cell is don't care X: the output is undefined for all inputs, so any constant form is a valid implementation — define some cells first.",verdictNoMin:"No defined minterms (the rest is X): implementing F = 0 is valid, but the output at X is not forced.",verdictNoMax:"No defined maxterms (the rest is X): implementing F = 1 is valid, but the output at X is not forced.",cellAria:(m,v)=>`Term ${m}, value ${v}, activate to cycle`,storageErr:"Could not save in your browser (storage blocked or full) — nothing was saved.",expJson:"Export JSON",expCsv:"Export truth table CSV",
+histT:"6) Saved designs & event log",histHint:"Save the current design locally in your browser and compare (latest 30 designs): terms, literals and gates before/after. Saved designs are never sent to a server; only general Sabouna questions go to the Sabouna site.",save:"Save current design",clearHist:"Clear saved",logT:"Event log",
+kVars:"Variables",kMin:"Minterms (1)",kDc:"Don't cares (X)",kPi:"Prime implicants",kEss:"Essential ones",kTerms:"Minimal SOP terms",kLit:"SOP literals: before → after",kGates:"Minimal SOP gates",kRed:"SOP literal reduction",
+thForm:"Form",thTerms:"Terms",thLit:"Literals",thGates:"Gates",thInputs:"Gate inputs",
+fCanon:"Canonical SOP (unminimized)",fSop:"Minimal SOP",fPos:"Minimal POS",
+thPi:"Prime implicant",thCovers:"Covers minterms",thEss:"Essential?",thUsed:"In cover?",yes:"Yes ⭐",no:"No",
+thSave:"Time",thFunc:"Function",thRes:"Minimal result",thLoad:"",load:"Load",del:"Delete",noHist:"No saved designs yet — save the current one to compare.",
+samples:["7-segment segment a (BCD)","Majority voter (5 vars)","Full-adder carry","4-bit prime detector","Fire alarm: A alone or B·C together"],
+verdict:(a,b,c)=>b>c?`Your function has ${a} minterms. Exact minimization cut SOP literals from ${b} to ${c} — usually fewer gate inputs.`:`Your function has ${a} minterms and the canonical form is already literal-minimal (${b}) — no reduction possible here.`,
+verdictZero:"The function is always 0 (F = 0): no gates needed. Click map cells to set them to 1.",
+verdictOne:"The function is always 1 (F = 1): a wire straight to power, no gates.",
+msgBadNums:"Invalid numbers: use integers between 0 and ",msgOverlap:"Overlap: a term cannot be both 1 and X — remove the duplicate.",msgExprErr:"Expression error: ",msgApplied:"Function applied and re-minimized.",msgCleared:"Function cleared (F = 0).",msgCopied:"Expression copied to clipboard.",msgSaved:"Design saved locally.",kmap6:"Karnaugh maps are drawn up to 5 variables; with 6 variables Quine-McCluskey and the truth table stay complete and exact.",
+foot:"Computer engineering — all computation runs locally in your browser on your real function"}};
+const t=()=>T[lang];
+
+/* ================= Core logic (pure, testable) ================= */
+// term = {bits, mask} mask bit 1 = variable eliminated (don't care in term). Variable i (0=A) is bit (n-1-i).
+function popcount(x){let c=0;while(x){x&=x-1;c++;}return c;}
+function termCovers(term,m){return (m & ~term.mask)===(term.bits & ~term.mask);}
+function termLiterals(term,n){return n-popcount(term.mask);}
+function primeImplicants(n,minterms,dcs){
+  let cur=[...minterms,...dcs].map(m=>({bits:m,mask:0}));
+  const primes=[];const seen=new Set();
+  while(cur.length){
+    const used=new Array(cur.length).fill(false);const next=[];const nextSeen=new Set();
+    for(let i=0;i<cur.length;i++)for(let j=i+1;j<cur.length;j++){
+      const a=cur[i],b=cur[j];
+      if(a.mask!==b.mask)continue;
+      const diff=a.bits^b.bits;
+      if(diff&& (diff&(diff-1))===0 && !(diff&a.mask)){
+        used[i]=used[j]=true;
+        const nt={bits:a.bits&~diff,mask:a.mask|diff};
+        const key=nt.bits+"/"+nt.mask;
+        if(!nextSeen.has(key)){nextSeen.add(key);next.push(nt);}
+      }
+    }
+    cur.forEach((tm,i)=>{if(!used[i]){const key=tm.bits+"/"+tm.mask;if(!seen.has(key)){seen.add(key);primes.push(tm);}}});
+    cur=next;
+  }
+  // keep only primes covering at least one real minterm
+  return primes.filter(p=>minterms.some(m=>termCovers(p,m)));
+}
+function minimalCover(n,minterms,primes){
+  if(!minterms.length)return{cover:[],essential:[],coverIdx:[],essentialIdx:[]};
+  const coverOf=primes.map(p=>minterms.filter(m=>termCovers(p,m)));
+  const essentialIdx=new Set();
+  minterms.forEach(m=>{const idxs=primes.map((p,i)=>i).filter(i=>coverOf[i].includes(m));if(idxs.length===1)essentialIdx.add(idxs[0]);});
+  const coveredByEss=new Set();essentialIdx.forEach(i=>coverOf[i].forEach(m=>coveredByEss.add(m)));
+  const rest=minterms.filter(m=>!coveredByEss.has(m));
+  let candIdx=primes.map((p,i)=>i).filter(i=>!essentialIdx.has(i)&&coverOf[i].some(m=>rest.includes(m)));
+  // drop dominated candidates: a covers superset of b with no more literals -> b never in an optimal cover
+  candIdx=candIdx.filter(b=>!candIdx.some(a=>a!==b&&termLiterals(primes[a],n)<=termLiterals(primes[b],n)&&coverOf[b].every(m=>coverOf[a].includes(m))&&(coverOf[a].length>coverOf[b].length||termLiterals(primes[a],n)<termLiterals(primes[b],n)||a<b)));
+  const litOf=i=>termLiterals(primes[i],n);
+  let best=null;
+  if(rest.length){
+    // greedy seed for an early strong bound
+    const greedy=[];let unc=[...rest];
+    while(unc.length){let bi=-1,bg=-1;for(const i of candIdx){const g=coverOf[i].filter(m=>unc.includes(m)).length;if(g>bg||(g===bg&&litOf(i)<litOf(bi))){bg=g;bi=i;}}greedy.push(bi);unc=unc.filter(m=>!coverOf[bi].includes(m));}
+    best={chosen:greedy,lit:greedy.reduce((s2,i)=>s2+litOf(i),0)};
+    const maxCover=Math.max(...candIdx.map(i=>coverOf[i].filter(m=>rest.includes(m)).length),1);
+    (function search(uncovered,chosen,lit){
+      if(!uncovered.length){
+        if(chosen.length<best.chosen.length||(chosen.length===best.chosen.length&&lit<best.lit))best={chosen:[...chosen],lit};
+        return;
+      }
+      let lb=Math.ceil(uncovered.length/maxCover);
+      { // packing bound: minterms no single candidate covers two of need distinct terms
+        const packed=[];
+        for(const m of uncovered){if(packed.every(p2=>!candIdx.some(i=>coverOf[i].includes(m)&&coverOf[i].includes(p2))))packed.push(m);}
+        lb=Math.max(lb,packed.length);
+      }
+      if(chosen.length+lb>best.chosen.length)return;
+      if(chosen.length+lb===best.chosen.length&&lit>=best.lit)return;
+      // MRV: uncovered minterm with fewest covering candidates
+      let opts=null;
+      for(const m of uncovered){const o=candIdx.filter(i=>coverOf[i].includes(m));if(!opts||o.length<opts.length){opts=o;if(o.length<=2)break;}}
+      opts.sort((a,b)=>coverOf[b].filter(m=>uncovered.includes(m)).length-coverOf[a].filter(m=>uncovered.includes(m)).length||litOf(a)-litOf(b));
+      for(const i of opts)search(uncovered.filter(x=>!coverOf[i].includes(x)),[...chosen,i],lit+litOf(i));
+    })(rest,[],0);
+  }
+  const chosen=best?best.chosen:[];
+  return{cover:[...essentialIdx,...chosen].map(i=>primes[i]),essential:[...essentialIdx].map(i=>primes[i]),coverIdx:[...essentialIdx,...chosen],essentialIdx:[...essentialIdx]};
+}
+function termToSOP(term,n){
+  if(termLiterals(term,n)===0)return"1";
+  let s="";
+  for(let i=0;i<n;i++){const bit=1<<(n-1-i);if(term.mask&bit)continue;s+=VARS[i]+((term.bits&bit)?"":"'");}
+  return s;
+}
+function termToPOSFactor(term,n){ // term of complement SOP -> POS factor via De Morgan
+  if(termLiterals(term,n)===0)return"0";
+  const parts=[];
+  for(let i=0;i<n;i++){const bit=1<<(n-1-i);if(term.mask&bit)continue;parts.push(VARS[i]+((term.bits&bit)?"'":""));}
+  return parts.length>1?"("+parts.join(" + ")+")":parts[0];
+}
+function gateStats(terms,n,kind){ // kind SOP or POS
+  if(!terms.length)return{gates:0,inputs:0,nots:0};
+  if(terms.length===1&&termLiterals(terms[0],n)===0)return{gates:0,inputs:0,nots:0};
+  const inv=new Set();
+  terms.forEach(tm=>{for(let i=0;i<n;i++){const bit=1<<(n-1-i);if(tm.mask&bit)continue;const isOne=!!(tm.bits&bit);if(kind==="SOP"?!isOne:isOne)inv.add(i);}});
+  let gates=inv.size,inputs=inv.size;
+  terms.forEach(tm=>{const l=termLiterals(tm,n);if(l>1){gates++;inputs+=l;}});
+  if(terms.length>1){gates++;inputs+=terms.length;}
+  return{gates,inputs,nots:inv.size};
+}
+function minimize(n,vals){
+  const minterms=[],dcs=[],maxterms=[];
+  vals.forEach((v,i)=>{if(v===1)minterms.push(i);else if(v===2)dcs.push(i);else maxterms.push(i);});
+  const pis=primeImplicants(n,minterms,dcs);
+  const mc=minimalCover(n,minterms,pis);
+  const pisC=primeImplicants(n,maxterms,dcs);
+  const mcC=minimalCover(n,maxterms,pisC);
+  const canonTerms=minterms.map(m=>({bits:m,mask:0}));
+  const litBefore=minterms.length*n;
+  const litAfter=mc.cover.reduce((s,tm)=>s+termLiterals(tm,n),0);
+  const litPos=mcC.cover.reduce((s,tm)=>s+termLiterals(tm,n),0);
+  return{n,minterms,dcs,maxterms,pis,cover:mc.cover,essential:mc.essential,coverIdx:mc.coverIdx,essentialIdx:mc.essentialIdx,
+    posCover:mcC.cover,canonTerms,litBefore,litAfter,litPos,
+    sop:mc.cover.length?mc.cover.map(tm=>termToSOP(tm,n)).join(" + "):"0",
+    pos:mcC.cover.length?mcC.cover.map(tm=>termToPOSFactor(tm,n)).join(" · "):"1",
+    gatesCanon:gateStats(canonTerms,n,"SOP"),gatesSop:gateStats(mc.cover,n,"SOP"),gatesPos:gateStats(mcC.cover,n,"POS")};
+}
+/* Boolean expression parser -> vals */
+function parseExpression(src,n){
+  const s=src.replace(/\s+/g,"");
+  if(!s)throw new Error("empty");
+  let pos=0;
+  const peek=()=>s[pos];
+  function parseOr(){let v=parseXor();while(peek()==="+"||peek()==="|"){pos++;const r=parseXor();v=v.map((a,i)=>a|r[i]);}return v;}
+  function parseXor(){let v=parseAnd();while(peek()==="⊕"||peek()==="^"){pos++;const r=parseAnd();v=v.map((a,i)=>a^r[i]);}return v;}
+  function parseAnd(){let v=parseUnary();for(;;){const c=peek();if(c==="·"||c==="*"||c==="&"||c==="."){pos++;const r=parseUnary();v=v.map((a,i)=>a&r[i]);}else if(c!==undefined&&/[A-Fa-f(¬!~01]/.test(c)){const r=parseUnary();v=v.map((a,i)=>a&r[i]);}else break;}return v;}
+  function parseUnary(){const c=peek();if(c==="¬"||c==="!"||c==="~"){pos++;return parseUnary().map(a=>a^1);}return parsePostfix();}
+  function parsePostfix(){let v=parsePrimary();while(peek()==="'"){pos++;v=v.map(a=>a^1);}return v;}
+  function parsePrimary(){
+    const c=peek();
+    if(c==="("){pos++;const v=parseOr();if(peek()!==")")throw new Error("missing )");pos++;return v;}
+    if(c==="0"||c==="1"){pos++;return new Array(1<<n).fill(+c);}
+    if(c&&/[A-Fa-f]/.test(c)){
+      const idx=VARS.indexOf(c.toUpperCase());
+      if(idx>=n)throw new Error("variable "+c.toUpperCase()+" not in "+n+"-variable function");
+      pos++;const bit=1<<(n-1-idx);
+      return Array.from({length:1<<n},(_,m)=>(m&bit)?1:0);
+    }
+    throw new Error("unexpected '"+(c||"end")+"'");
+  }
+  const v=parseOr();
+  if(pos<s.length)throw new Error("unexpected '"+s[pos]+"'");
+  return v;
+}
+
+/* ================= Samples (real functions) ================= */
+const SAMPLES=[
+ {n:4,vals:[0,1,1,1,1,1,1,1,0,0,0,1,0,0,0,1]},                       // 7-seg segment a, BCD (10-15 don't care set as shown: real segment map, invalid codes 10-14 off, 15 on in many decoders -> keep explicit)
+ {n:3,vals:[0,0,0,1,0,1,1,1]},                                       // majority
+ {n:3,vals:[0,0,0,1,0,1,1,1]},                                       // full-adder carry = majority (same truth, different story) -> use sum? carry is majority; keep
+ {n:4,vals:[0,0,1,1,0,1,0,1,0,0,0,1,0,1,0,0]},                       // primes 2,3,5,7,11,13
+ {n:3,vals:[0,0,0,1,0,1,1,1]}                                        // fire alarm: at least 2 of 3 sensors
+];
+SAMPLES[0].vals=[1,0,1,1,0,1,1,1,1,1,2,2,2,2,2,2]; // segment a true map: on for 0,2,3,5,6,7,8,9 ; 10-15 don't care
+SAMPLES[1]={n:5,vals:Array.from({length:32},(_,m)=>popcount(m)>=3?1:0)}; // 5-input majority voter
+SAMPLES[4].vals=[0,0,0,1,1,1,1,1]; // fire alarm: smoke sensor A alone, or heat B + gas C together
+
+/* ================= Rendering ================= */
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function animateNum(el,to,suffix,from){
+  suffix=suffix||"";from=from||0;
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){el.textContent=to+suffix;return;}
+  const t0=performance.now(),dur=550;
+  function step(now){const p=Math.min(1,(now-t0)/dur);const v=from+(to-from)*(1-Math.pow(1-p,3));el.textContent=Math.round(v)+suffix;if(p<1)requestAnimationFrame(step);}
+  requestAnimationFrame(step);
+}
+function render(){
+  R=minimize(state.n,state.vals);
+  const L=t();
+  // dashboard
+  const red=R.litBefore?Math.round(100*(1-R.litAfter/R.litBefore)):0;
+  const arrow=lang==="ar"?" ← ":" → ";
+  const kpis=[
+    [R.n,L.kVars],[R.minterms.length,L.kMin],[R.dcs.length,L.kDc],[R.pis.length,L.kPi],
+    [R.essential.length,L.kEss],[R.cover.length,L.kTerms],[null,L.kLit,R.litBefore+arrow+R.litAfter],
+    [R.gatesSop.gates,L.kGates],[red,L.kRed,null,"%"]
+  ];
+  $("kpis").innerHTML=kpis.map((k,i)=>`<div class="kpi"><div class="v" id="kpi${i}">${k[2]!==null&&k[2]!==undefined?k[2]:(prevKpi[i]||0)+(k[3]||"")}</div><div class="l">${k[1]}</div></div>`).join("");
+  kpis.forEach((k,i)=>{if(typeof k[0]==="number"){animateNum($("kpi"+i),k[0],k[3]||"",prevKpi[i]||0);prevKpi[i]=k[0];}});
+  const vd=$("verdict");
+  if(!R.minterms.length&&!R.maxterms.length){vd.textContent=L.verdictAllX;vd.className="verdict mid";}
+  else if(!R.minterms.length&&R.dcs.length){vd.textContent=L.verdictNoMin;vd.className="verdict mid";}
+  else if(!R.maxterms.length&&R.dcs.length){vd.textContent=L.verdictNoMax;vd.className="verdict mid";}
+  else if(!R.minterms.length){vd.textContent=L.verdictZero;vd.className="verdict weak";}
+  else if(!R.maxterms.length){vd.textContent=L.verdictOne;vd.className="verdict good";}
+  else{vd.textContent=L.verdict(R.minterms.length,R.litBefore,R.litAfter);vd.className="verdict "+(red>=50?"good":red>=25?"mid":"weak");}
+  // expressions with coloured terms
+  $("sopExpr").innerHTML=outName()+" = "+(R.cover.length?R.cover.map((tm,i)=>`<span class="term" style="background:color-mix(in srgb, ${colorOf(i)} 16%, transparent);color:${colorOf(i)}">${esc(termToSOP(tm,R.n))}</span>`).join(" + "):"0");
+  $("posExpr").textContent=outName()+" = "+R.pos;
+  // compare table
+  const rows=[[L.fCanon,R.canonTerms.length,R.litBefore,R.gatesCanon],[L.fSop,R.cover.length,R.litAfter,R.gatesSop],[L.fPos,R.posCover.length,R.litPos,R.gatesPos]];
+  const maxLit=Math.max(1,R.litBefore,R.litAfter,R.litPos);
+  $("compareTbl").innerHTML=`<tr><th>${L.thForm}</th><th>${L.thTerms}</th><th>${L.thLit}</th><th>${L.thGates}</th><th>${L.thInputs}</th><th></th></tr>`+
+    rows.map((r,i)=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3].gates}</td><td>${r[3].inputs}</td><td><div class="bar"><i data-w="${Math.round(100*r[2]/maxLit)}" style="width:0;background:${["#ff5d5d","#2ee6a8","#00d4ff"][i]}"></i></div></td></tr>`).join("");
+  requestAnimationFrame(()=>document.querySelectorAll("#compareTbl .bar i").forEach(b=>b.style.width=b.dataset.w+"%"));
+  // PI table
+  $("piTbl").innerHTML=`<tr><th>${L.thPi}</th><th>${L.thCovers}</th><th>${L.thEss}</th><th>${L.thUsed}</th></tr>`+
+    (R.pis.length?R.pis.map((p,i)=>`<tr><td style="font-family:Consolas,monospace;font-weight:700">${esc(termToSOP(p,R.n))}</td><td>${R.minterms.filter(m=>termCovers(p,m)).join(", ")}</td><td>${R.essentialIdx.includes(i)?L.yes:L.no}</td><td>${R.coverIdx.includes(i)?L.yes:L.no}</td></tr>`).join(""):`<tr><td colspan="4">—</td></tr>`);
+  renderKmap();renderTruth();renderCircuit();renderHdl();
+  // sync inputs (only if not focused)
+  if(document.activeElement!==$("mintermIn"))$("mintermIn").value=R.minterms.join(", ");
+  if(document.activeElement!==$("dcIn"))$("dcIn").value=R.dcs.join(", ");
+}
+function gray(k){const a=[];for(let i=0;i<(1<<k);i++)a.push(i^(i>>1));return a;}
+function kmapLayout(n){
+  if(n===2)return[{title:"",rowVars:[0],colVars:[1],fixed:{}}];
+  if(n===3)return[{title:"",rowVars:[0],colVars:[1,2],fixed:{}}];
+  if(n===4)return[{title:"",rowVars:[0,1],colVars:[2,3],fixed:{}}];
+  if(n===5)return[{title:"A = 0",rowVars:[1,2],colVars:[3,4],fixed:{0:0}},{title:"A = 1",rowVars:[1,2],colVars:[3,4],fixed:{0:1}}];
+  return null;
+}
+function renderKmap(){
+  const box=$("kmapBox"),L=t();
+  const layout=kmapLayout(state.n);
+  if(!layout){box.innerHTML=`<p class="hint">${L.kmap6}</p>`;$("groupLegend").innerHTML="";return;}
+  const n=state.n;
+  let html="";
+  layout.forEach(mp=>{
+    const rows=gray(mp.rowVars.length),cols=gray(mp.colVars.length);
+    html+=`<div class="kmap">${mp.title?`<div style="font-weight:800;margin-bottom:6px;font-family:Consolas,monospace">${mp.title}</div>`:""}<table><tr><th>${mp.rowVars.map(i=>VARS[i]).join("")} \\ ${mp.colVars.map(i=>VARS[i]).join("")}</th>${cols.map(c=>`<th>${c.toString(2).padStart(mp.colVars.length,"0")}</th>`).join("")}</tr>`;
+    rows.forEach(r=>{
+      html+=`<tr><th>${r.toString(2).padStart(mp.rowVars.length,"0")}</th>`;
+      cols.forEach(c=>{
+        let m=0;
+        mp.rowVars.forEach((vi,k)=>{if((r>>(mp.rowVars.length-1-k))&1)m|=1<<(n-1-vi);});
+        mp.colVars.forEach((vi,k)=>{if((c>>(mp.colVars.length-1-k))&1)m|=1<<(n-1-vi);});
+        Object.entries(mp.fixed).forEach(([vi,v])=>{if(v)m|=1<<(n-1-(+vi));});
+        const val=state.vals[m];
+        const groups=R.cover.map((tm,i)=>termCovers(tm,m)&&val!==0?i:-1).filter(i=>i>=0);
+        const dots=groups.map(i=>`<i style="background:${colorOf(i)}"></i>`).join("");
+        html+=`<td class="kcell ${val===1?"one":val===2?"dc":""}"><button type="button" class="kcellbtn" data-m="${m}" aria-label="${esc(t().cellAria(m,val===2?"X":val))}"><span class="idx">${m}</span>${val===2?"X":val}<span class="dots">${dots}</span></button></td>`;
+      });
+      html+="</tr>";
+    });
+    html+="</table></div>";
+  });
+  box.innerHTML=html;
+  box.querySelectorAll(".kcellbtn").forEach(cell=>cell.addEventListener("click",()=>cycle(+cell.dataset.m,"k")));
+  $("groupLegend").innerHTML=R.cover.map((tm,i)=>`<span class="chip"><span class="swatch" style="background:${colorOf(i)}"></span><span dir="ltr" style="font-family:Consolas,monospace">${esc(termToSOP(tm,n))}</span></span>`).join("");
+}
+function renderTruth(){
+  const n=state.n,L=t();
+  let html=`<tr><th>#</th>${VARS.slice(0,n).map(v=>`<th>${v}</th>`).join("")}<th>${outName()}</th></tr>`;
+  for(let m=0;m<(1<<n);m++){
+    const bits=VARS.slice(0,n).map((_,i)=>(m>>(n-1-i))&1);
+    const v=state.vals[m];
+    html+=`<tr><td>${m}</td>${bits.map(b=>`<td>${b}</td>`).join("")}<td class="fcell ${v===1?"one":v===2?"dc":""}"><button type="button" class="kcellbtn" style="min-height:38px;font-size:15px" data-m="${m}" aria-label="${esc(t().cellAria(m,v===2?"X":v))}">${v===2?"X":v}</button></td></tr>`;
+  }
+  $("ttTbl").innerHTML=html;
+  $("ttTbl").querySelectorAll(".kcellbtn").forEach(c=>c.addEventListener("click",()=>cycle(+c.dataset.m,"t")));
+}
+function cycle(m,src){
+  activeSample=-1;markSample();
+  state.vals[m]=(state.vals[m]+1)%3;
+  logEv(`الحد m${m} أصبح ${state.vals[m]===2?"X":state.vals[m]} — أُعيد التبسيط`,`Term m${m} set to ${state.vals[m]===2?"X":state.vals[m]} — re-minimized`);
+  render();
+  const sel=(src==="k"?"#kmapBox":"#ttTbl")+` .kcellbtn[data-m="${m}"]`;
+  const el=document.querySelector(sel);if(el&&document.activeElement!==document.body)el.focus();
+}
+function renderCircuit(){
+  const n=state.n,terms=R.cover,box=$("circuitBox"),OUT=outName();
+  const aria=lang==="ar"?"مخطط بوابات الدائرة":"Gate circuit diagram";
+  if(!terms.length){box.innerHTML=`<svg width="320" height="90" role="img" aria-label="${aria}"><text x="20" y="50" fill="#a7b2d8" font-size="18" font-family="Consolas,monospace">${OUT} = 0</text></svg>`;return;}
+  if(terms.length===1&&termLiterals(terms[0],n)===0){box.innerHTML=`<svg width="320" height="90" role="img" aria-label="${aria}"><text x="20" y="50" fill="#2ee6a8" font-size="18" font-family="Consolas,monospace">${OUT} = 1</text></svg>`;return;}
+  const litsOf=tm=>{const a=[];for(let i=0;i<n;i++){const bit=1<<(n-1-i);if(tm.mask&bit)continue;a.push({i,inv:!(tm.bits&bit)});}return a;};
+  const usedVars=new Set(),invVars=[];
+  terms.forEach(tm=>litsOf(tm).forEach(l=>{usedVars.add(l.i);if(l.inv&&!invVars.includes(l.i))invVars.push(l.i);}));
+  const top=36,gap=18;
+  const termH=terms.map(tm=>Math.max(44,litsOf(tm).length*26));
+  const bodyH=termH.reduce((a,b)=>a+b,0)+gap*(terms.length-1);
+  const H=Math.max(210,top*2+bodyH);
+  const inX=64,notX=140,andX=310,orX=470,W=600;
+  const varY=i=>n===1?H/2:top+14+i*((H-top*2-28)/Math.max(1,n-1));
+  const invY=i=>varY(i)+17; // inverted rail offset below the true rail
+  let svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria}">`;
+  for(let i=0;i<n;i++){
+    const y=varY(i),used=usedVars.has(i);
+    svg+=`<text x="16" y="${y+5}" fill="${used?"#eef2ff":"#5d6a94"}" font-size="16" font-weight="700" font-family="Consolas,monospace">${VARS[i]}</text>`;
+    if(used)svg+=`<line x1="${inX}" y1="${y}" x2="${andX-44}" y2="${y}" stroke="rgba(255,255,255,.20)" stroke-width="1.5"/>`;
+  }
+  invVars.forEach(vi=>{
+    const y=varY(vi),iy=invY(vi);
+    svg+=`<path d="M${notX} ${y-12} L${notX+22} ${y} L${notX} ${y+12} Z" fill="rgba(255,77,109,.2)" stroke="#ff4d6d" stroke-width="2"/><circle cx="${notX+27}" cy="${y}" r="4.5" fill="none" stroke="#ff4d6d" stroke-width="2"/>`;
+    svg+=`<path d="M${notX+32} ${y} H${notX+44} V${iy} H${andX-44}" fill="none" stroke="rgba(255,77,109,.6)" stroke-width="1.5"/>`;
+    svg+=`<text x="${notX+48}" y="${iy-4}" fill="#ff4d6d" font-size="11" font-family="Consolas,monospace">${VARS[vi]}'</text>`;
+  });
+  let cursor=top;const termOut=[];
+  terms.forEach((tm,ti)=>{
+    const lits=litsOf(tm),gh=termH[ti],gy=cursor+gh/2;cursor+=gh+gap;
+    const col=colorOf(ti);
+    if(lits.length===1){
+      const l=lits[0],sy=l.inv?invY(l.i):varY(l.i),sx=l.inv?notX+44:inX;
+      svg+=`<path d="M${sx} ${sy} H${andX+70} V${gy} H${orX-30}" fill="none" stroke="${col}" stroke-width="2"/><circle cx="${sx}" cy="${sy}" r="3" fill="${col}"/>`;
+      termOut.push({x:orX-30,y:gy,col});
+    }else{
+      svg+=`<path d="M${andX} ${gy-gh/2} h26 a${gh/2} ${gh/2} 0 0 1 0 ${gh} h-26 Z" fill="${col}" fill-opacity=".13" stroke="${col}" stroke-width="2.2"/>`;
+      lits.forEach((lit,k)=>{
+        const iy=gy-gh/2+(k+0.5)*(gh/lits.length);
+        const sy=lit.inv?invY(lit.i):varY(lit.i),sx=lit.inv?notX+44:inX;
+        svg+=`<path d="M${sx} ${sy} H${andX-40-k*8} V${iy} H${andX}" fill="none" stroke="${col}" stroke-width="1.7" opacity=".85"/><circle cx="${sx}" cy="${sy}" r="3" fill="${col}"/>`;
+      });
+      svg+=`<text x="${andX+5}" y="${gy+4}" fill="${col}" font-size="12" font-weight="700" font-family="Consolas,monospace">${esc(termToSOP(tm,n))}</text>`;
+      termOut.push({x:andX+26+gh/2,y:gy,col});
+    }
+  });
+  if(terms.length>1){
+    const oh=Math.max(64,Math.min(bodyH,terms.length*34)),oy=H/2;
+    svg+=`<path d="M${orX} ${oy-oh/2} q18 ${oh/2} 0 ${oh} q36 -8 46 -${oh/2} q-10 -${oh/2-8} -46 -${oh/2} Z" fill="rgba(0,212,255,.16)" stroke="#00d4ff" stroke-width="2.2"/>`;
+    termOut.forEach((o,ti)=>{
+      const iy=oy-oh/2+(ti+0.5)*(oh/terms.length);
+      svg+=`<path d="M${o.x} ${o.y} H${orX-24-(ti%4)*7} V${iy} H${orX+10}" fill="none" stroke="${o.col}" stroke-width="1.9"/>`;
+    });
+    svg+=`<line x1="${orX+46}" y1="${oy}" x2="${W-48}" y2="${oy}" stroke="#2ee6a8" stroke-width="2.4"/><text x="${W-40}" y="${oy+6}" fill="#2ee6a8" font-size="18" font-weight="800" font-family="Consolas,monospace">${OUT}</text>`;
+  }else{
+    const o=termOut[0];
+    svg+=`<line x1="${o.x}" y1="${o.y}" x2="${W-48}" y2="${o.y}" stroke="#2ee6a8" stroke-width="2.4"/><text x="${W-40}" y="${o.y+6}" fill="#2ee6a8" font-size="18" font-weight="800" font-family="Consolas,monospace">${OUT}</text>`;
+  }
+  svg+="</svg>";
+  box.innerHTML=svg;
+}
+function hdlExpr(){
+  if(!R.cover.length)return"1'b0";
+  return R.cover.map(tm=>{
+    if(termLiterals(tm,R.n)===0)return"1'b1";
+    const parts=[];for(let i=0;i<R.n;i++){const bit=1<<(R.n-1-i);if(tm.mask&bit)continue;parts.push((tm.bits&bit)?VARS[i]:"~"+VARS[i]);}
+    return parts.length>1?"("+parts.join(" & ")+")":parts[0];
+  }).join(" | ");
+}
+function renderHdl(){
+  const ins=VARS.slice(0,R.n).join(", "),OUT=outName();
+  const vhdl=hdlExpr().replace(/~/g,"not ").replace(/&/g,"and").replace(/\|/g,"or").replace(/1'b0/g,"'0'").replace(/1'b1/g,"'1'");
+  $("hdlOut").textContent=`// Verilog
+module logic_lab(input ${ins}, output ${OUT});
+  assign ${OUT} = ${hdlExpr()};
+endmodule
+
+-- VHDL
+library ieee;
+use ieee.std_logic_1164.all;
+entity logic_lab is
+  port (${VARS.slice(0,R.n).join(", ")} : in std_logic; ${OUT} : out std_logic);
+end entity;
+architecture rtl of logic_lab is
+begin
+  ${OUT} <= ${vhdl};
+end architecture;`;
+}
+
+/* ================= History ================= */
+function loadHist(){try{const h=JSON.parse(localStorage.getItem("logicKarnaughHist")||"[]");if(!Array.isArray(h))return[];
+  return h.filter(d=>d&&Number.isInteger(d.n)&&d.n>=2&&d.n<=6&&Array.isArray(d.vals)&&d.vals.length===(1<<d.n)&&d.vals.every(v=>[0,1,2].includes(v)))
+    .map(d=>({time:String(d.time||""),n:d.n,vals:d.vals,minterms:(d.minterms||[]).filter(Number.isInteger),dcs:(d.dcs||[]).filter(Number.isInteger),sop:String(d.sop||""),litBefore:+d.litBefore||0,litAfter:+d.litAfter||0,gates:+d.gates||0}));
+}catch(e){return[];}}
+function saveHist(h){try{localStorage.setItem("logicKarnaughHist",JSON.stringify(h));return true;}catch(e){return false;}}
+function renderHist(){
+  const L=t(),h=loadHist();
+  $("histTbl").innerHTML=`<tr><th>${L.thSave}</th><th>${L.thFunc}</th><th>${L.thRes}</th><th>${L.thLit}</th><th>${L.thGates}</th><th></th></tr>`+
+   (h.length?h.map((d,i)=>`<tr><td>${esc(d.time)}</td><td dir="ltr" style="font-family:Consolas,monospace">Σm(${d.minterms.join(",")})${d.dcs.length?" Σd("+d.dcs.join(",")+")":""}</td><td dir="ltr" style="font-family:Consolas,monospace;font-weight:700">F = ${esc(d.sop)}</td><td dir="ltr">${d.litBefore} → ${d.litAfter}</td><td>${d.gates}</td><td><button class="btn ghost small" data-load="${i}" type="button">${L.load}</button> <button class="btn ghost small" data-del="${i}" type="button">${L.del}</button></td></tr>`).join("")
+   :`<tr><td colspan="6">${L.noHist}</td></tr>`);
+  $("histTbl").querySelectorAll("[data-load]").forEach(b=>b.addEventListener("click",()=>{const d=loadHist()[+b.dataset.load];state={n:d.n,vals:[...d.vals]};buildVarChips();render();logEv("حُمّل تصميم محفوظ","Saved design loaded");}));
+  $("histTbl").querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{const h2=loadHist();h2.splice(+b.dataset.del,1);saveHist(h2);renderHist();logEv("حُذف تصميم محفوظ","Saved design deleted");}));
+}
+
+/* ================= Wiring ================= */
+let lastMsg=null;
+function showMsg(txt,ok){lastMsg={txt,ok};const m=$("funcMsg");m.style.display="block";m.textContent=txt;m.className="verdict "+(ok?"good":"weak");}
+function markSample(){document.querySelectorAll("#sampleChips [data-s]").forEach(b=>{const on=+b.dataset.s===activeSample;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));});}
+function buildVarChips(){
+  $("varChips").innerHTML=[2,3,4,5,6].map(k=>`<button type="button" class="chip ${state.n===k?"on":""}" data-n="${k}" aria-pressed="${state.n===k}">${k} — ${VARS.slice(0,k).join("")}</button>`).join("");
+  $("varChips").querySelectorAll("[data-n]").forEach(b=>b.addEventListener("click",()=>{
+    const k=+b.dataset.n;if(k===state.n)return;
+    let vals=state.vals.slice(),cur=state.n,conflicts=0;
+    while(cur<k){const nv=new Array(1<<(cur+1));for(let m=0;m<(1<<cur);m++){nv[2*m]=vals[m];nv[2*m+1]=vals[m];}vals=nv;cur++;}
+    while(cur>k){const nv=new Array(1<<(cur-1));for(let m=0;m<nv.length;m++){const a=vals[2*m],c=vals[2*m+1];if(a===c)nv[m]=a;else{nv[m]=2;conflicts++;}}vals=nv;cur--;}
+    state={n:k,vals};buildVarChips();render();
+    const foc=document.querySelector(`#varChips [data-n="${k}"]`);if(foc)foc.focus();
+    logEv(`أصبحت الدالة بـ${k} متغيرات مع حفظ معناها`+(conflicts?` (${conflicts} تعارضاً عند الحذف أصبح X)`:""),`Function now has ${k} variables, meaning preserved`+(conflicts?` (${conflicts} conflicts became X on shrink)`:""));
+  }));
+}
+function exprErrText(m){
+  if(lang!=="ar")return m;
+  if(m==="empty")return "التعبير فارغ";
+  if(m==="missing )")return "قوس إغلاق ناقص )";
+  const vm=m.match(/^variable (\w) not in (\d+)-variable function$/);
+  if(vm)return `المتغير ${vm[1]} خارج دالة بـ${vm[2]} متغيرات`;
+  const um=m.match(/^unexpected '(.+)'$/);
+  if(um)return um[1]==="end"?"نهاية غير متوقعة — عامل معلّق؟":`رمز غير متوقع '${um[1]}'`;
+  return m;
+}
+function parseNums(str,max){
+  if(!str.trim())return[];
+  const parts=str.split(/[,،;؛\s]+/).filter(Boolean);
+  const nums=parts.map(p=>{if(!/^\d+$/.test(p))throw new Error(p);const v=+p;if(v>max)throw new Error(p);return v;});
+  return[...new Set(nums)];
+}
+$("applyTerms").addEventListener("click",()=>{
+  const L=t(),max=(1<<state.n)-1;
+  try{
+    const ms=parseNums($("mintermIn").value,max),ds=parseNums($("dcIn").value,max);
+    if(ms.some(m=>ds.includes(m))){showMsg(L.msgOverlap,false);return;}
+    state.vals=new Array(1<<state.n).fill(0);
+    ms.forEach(m=>state.vals[m]=1);ds.forEach(m=>state.vals[m]=2);
+    render();showMsg(L.msgApplied,true);logEv("طُبّقت الحدود الصغرى","Minterms applied");
+  }catch(e){showMsg(L.msgBadNums+max+".",false);}
+});
+$("clearBtn").addEventListener("click",()=>{state.vals=new Array(1<<state.n).fill(0);render();showMsg(t().msgCleared,true);logEv("صُفّرت الدالة","Function cleared");});
+$("applyExpr").addEventListener("click",()=>{
+  try{
+    state.vals=parseExpression($("exprIn").value,state.n);
+    render();showMsg(t().msgApplied,true);logEv("حُوّل التعبير البولي إلى دالة","Expression converted to function");
+  }catch(e){showMsg(t().msgExprErr+exprErrText(e.message),false);}
+});
+$("exprIn").addEventListener("keydown",e=>{if(e.key==="Enter")$("applyExpr").click();});
+["mintermIn","dcIn"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")$("applyTerms").click();}));
+function flashBtn(b){const old=b.textContent;b.textContent=t().copied;setTimeout(()=>b.textContent=old,1600);}
+$("copySop").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(outName()+" = "+R.sop);flashBtn($("copySop"));}catch(e){showMsg(outName()+" = "+R.sop,true);}});
+$("copyHdl").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("hdlOut").textContent);flashBtn($("copyHdl"));}catch(e){showMsg($("hdlOut").textContent,true);}});
+function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+$("expJson").addEventListener("click",()=>{
+  download("logic-karnaugh-result.json",JSON.stringify({variables:VARS.slice(0,R.n),minterms:R.minterms,dontCares:R.dcs,minimalSOP:R.sop,minimalPOS:R.pos,primeImplicants:R.pis.map(p=>termToSOP(p,R.n)),essential:R.essential.map(p=>termToSOP(p,R.n)),literalsBefore:R.litBefore,literalsAfter:R.litAfter,gates:R.gatesSop,verilog:"assign "+outName()+" = "+hdlExpr()+";",credit:"Programmer Mortada / المبرمج مرتضى"},null,2),"application/json");
+  logEv("صُدّر JSON","JSON exported");
+});
+$("expCsv").addEventListener("click",()=>{
+  const head=["#",...VARS.slice(0,R.n),outName()].join(",");
+  const rows=state.vals.map((v,m)=>[m,...VARS.slice(0,R.n).map((_,i)=>(m>>(R.n-1-i))&1),v===2?"X":v].join(","));
+  download("truth-table.csv",head+"\n"+rows.join("\n"),"text/csv");
+  logEv("صُدّر جدول الحقيقة CSV","Truth table CSV exported");
+});
+$("saveBtn").addEventListener("click",()=>{
+  const h=loadHist();
+  h.unshift({time:new Date().toLocaleString(lang==="ar"?"ar-EG":"en-GB"),n:state.n,vals:[...state.vals],minterms:R.minterms,dcs:R.dcs,sop:R.sop,litBefore:R.litBefore,litAfter:R.litAfter,gates:R.gatesSop.gates});
+  if(!saveHist(h.slice(0,30))){showMsg(t().storageErr,false);return;}
+  renderHist();flashBtn($("saveBtn"));logEv("حُفظ التصميم الحالي","Current design saved");
+});
+$("clearHist").addEventListener("click",()=>{try{localStorage.removeItem("logicKarnaughHist");}catch(e){}renderHist();logEv("مُسحت كل التصاميم المحفوظة","All saved designs cleared");});
+
+/* ================= Language ================= */
+function applyLang(){
+  const L=t();
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  $("langBtn").textContent=L.langBtn;
+  $("tTitle").textContent=L.title;$("tSub").textContent=L.sub;$("tCredit").textContent=L.credit;
+  $("tDash").textContent=L.dash;$("tDashHint").textContent=L.dashHint;
+  $("tFuncT").textContent=L.funcT;$("tFuncHint").textContent=L.funcHint;
+  $("tVarsL").textContent=L.varsL;$("tMintermL").textContent=L.mintermL;$("tDcL").textContent=L.dcL;
+  $("applyTerms").textContent=L.applyTerms;$("clearBtn").textContent=L.clear;
+  $("tExprL").textContent=L.exprL;$("tExprHint").textContent=L.exprHint;$("applyExpr").textContent=L.applyExpr;
+  $("tSamplesL").textContent=L.samplesL;
+  $("sampleChips").innerHTML=L.samples.map((s,i)=>`<button type="button" class="chip ${i===activeSample?"on":""}" data-s="${i}" aria-pressed="${i===activeSample}">${s}</button>`).join("");
+  $("sampleChips").querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>{
+    const s=SAMPLES[+b.dataset.s];activeSample=+b.dataset.s;state={n:s.n,vals:[...s.vals]};buildVarChips();markSample();render();
+    logEv("حُمّل مثال: "+L.samples[+b.dataset.s],"Sample loaded: "+L.samples[+b.dataset.s]);
+  }));
+  $("tResultT").textContent=L.resultT;$("tResultHint").textContent=L.resultHint;
+  $("tSopL").textContent=L.sopL;$("tPosL").textContent=L.posL;
+  $("tCompareL").textContent=L.compareL;$("tPiL").textContent=L.piL;
+  $("tKmapT").textContent=L.kmapT;$("tKmapHint").textContent=L.kmapHint;
+  $("tTtT").textContent=L.ttT;$("tTtHint").textContent=L.ttHint;
+  $("tCircuitT").textContent=L.circuitT;$("tCircuitHint").textContent=L.circuitHint;$("tHdlL").textContent=L.hdlL;
+  $("copySop").textContent=L.copySop;$("copyHdl").textContent=L.copyHdl;$("expJson").textContent=L.expJson;$("expCsv").textContent=L.expCsv;
+  $("tHistT").textContent=L.histT;$("tHistHint").textContent=L.histHint;
+  $("saveBtn").textContent=L.save;$("clearHist").textContent=L.clearHist;$("tLogT").textContent=L.logT;
+  $("footBox").innerHTML=`${L.foot}<br><span class="credit">${L.credit}</span><br>`+
+   (lang==="ar"?"للتواصل: ":"Contact: ")+`<a href="https://instagram.com/hd34" target="_blank" rel="noopener">Instagram @hd34</a> · <a href="tel:+17633422732" dir="ltr">+17633422732</a> · <a href="tel:+447576061496" dir="ltr">+447576061496</a>`;
+  $("sabTitle").textContent=lang==="ar"?"🔴 صابونة AI":"🔴 Sabouna AI";
+  document.title=L.title+" — "+L.credit;
+  $("sabClose").setAttribute("aria-label",lang==="ar"?"إغلاق":"Close");
+  $("sabSend").setAttribute("aria-label",lang==="ar"?"إرسال":"Send");
+  renderLog();
+  if(lastMsg)showMsg(lastMsg.txt,lastMsg.ok);
+  $("sabInput").placeholder=lang==="ar"?"اسأل صابونة عن المشروع أو نتيجتك…":"Ask Sabouna about the project or your result…";
+  buildSabQuick();buildVarChips();render();renderHist();
+}
+$("langBtn").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";applyLang();logEv("بُدّلت اللغة","Language switched");});
+
+/* ================= Sabouna AI ================= */
+const sabHistory=[];
+function sabAdd(txt,who){const d=document.createElement("div");d.className="msg "+who;d.textContent=txt;$("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;return d;}
+function buildSabQuick(){
+  const qs=lang==="ar"?["ما نتيجتي الحالية؟","ما التضمين الأساسي؟","كيف أستخدم المشروع؟","لماذا خريطة كارناف بترتيب Gray؟"]:["What is my current result?","What is an essential implicant?","How do I use this?","Why Gray code in Karnaugh?"];
+  $("sabQuick").innerHTML=qs.map(q=>`<button type="button">${q}</button>`).join("");
+  $("sabQuick").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>sabAsk(b.textContent)));
+}
+function sabLocal(q){
+  const s=q.toLowerCase(),ar=lang==="ar";
+  const has=(...ws)=>ws.some(w=>s.includes(w));
+  const wb=(...ws)=>ws.some(w=>new RegExp("\b"+w+"\b").test(s));
+  if(has("مرحبا","السلام عليكم","هلا","hello")||wb("hi"))return ar?"أهلاً! أنا صابونة AI 🔴 اسألني عن التبسيط، أو خريطة كارناف، أو عن نتيجتك الحالية.":"Hello! I am Sabouna AI 🔴 Ask me about minimization, Karnaugh maps, or your current result.";
+  if(has("من صنع","من طور","من طوّر","who made","who built","who developed","المبرمج مرتضى"))
+    return ar?"صنعني وطوّرني المبرمج مرتضى، وهذا المشروع من مشاريعه اليومية في هندسة الكمبيوتر.":"I was made and developed by Programmer Mortada; this is one of his daily computer-engineering projects.";
+  if(has("نتيجتي","نتيجة دالتي","my result","current result","دالتي الحالية"))
+    return ar?`دالتك الحالية: ${R.n} متغيرات، حدود صغرى Σm(${R.minterms.join(", ")})${R.dcs.length?` ولا يهم Σd(${R.dcs.join(", ")})`:""}. الصيغة الدنيا SOP: ${outName()} = ${R.sop} (${R.cover.length} حدود، حرفيات ${R.litBefore} ← ${R.litAfter})، وPOS: ${outName()} = ${R.pos}. بوابات SOP الدنيا: ${R.gatesSop.gates}.`
+             :`Your current function: ${R.n} variables, minterms Σm(${R.minterms.join(", ")})${R.dcs.length?`, don't cares Σd(${R.dcs.join(", ")})`:""}. Minimal SOP: ${outName()} = ${R.sop} (${R.cover.length} terms, literals ${R.litBefore} → ${R.litAfter}); POS: ${outName()} = ${R.pos}. Minimal SOP gates: ${R.gatesSop.gates}.`;
+  if(has("أساسي","essential"))
+    return ar?`التضمين الأساسي هو تضمين أولي يغطي حداً صغرياً لا يغطيه أي تضمين آخر، فيجب أن يدخل التغطية حتماً. في دالتك ${R.essential.length} أساسية: ${R.essential.map(p=>termToSOP(p,R.n)).join("، ")||"لا شيء"}.`
+             :`An essential prime implicant alone covers some minterm, so it must be in every cover. Your function has ${R.essential.length}: ${R.essential.map(p=>termToSOP(p,R.n)).join(", ")||"none"}.`;
+  if(has("تضمين أولي","prime implicant","quine","كواين"))
+    return ar?`Quine-McCluskey يدمج الحدود المتجاورة التي تختلف بمتغير واحد؛ ما لا يقبل مزيداً من الدمج في كل مستوى هو تضمين أولي لا يمكن توسيعه (${R.pis.length} في دالتك)، ثم تُختار تغطية دنيا دقيقة ببحث شامل: أقل حدود ثم أقل حرفيات.`
+             :`Quine-McCluskey merges adjacent terms differing in one variable; whatever cannot merge further at each level is a prime implicant that cannot be enlarged (${R.pis.length} in your function). Then the exact minimal cover is picked by exhaustive search: fewest terms, then fewest literals.`;
+  if(has("gray","كارناف","karnaugh"))
+    return ar?"ترتيب Gray يجعل كل خليتين متجاورتين تختلفان بمتغير واحد فقط، فأي مجموعة محاذاة بقوى الاثنين (1/2/4/8/16/32 خلية) تلغي متغيرات كاملة — هذا هو التجميع البصري نفسه الذي تنفذه الخوارزمية حسابياً. الحواف تلتف أفقياً وعمودياً، وفي 5 متغيرات الخليتان المتقابلتان في خريطتي A=0 وA=1 متجاورتان أيضاً."
+             :"Gray order makes neighbouring cells differ in exactly one variable, so any aligned power-of-two group (1/2/4/8/16/32 cells) eliminates whole variables — the same grouping the algorithm does numerically. Edges wrap horizontally and vertically, and with 5 variables matching cells in the A=0 and A=1 maps are neighbours too.";
+  if(has("sop","pos")||has("مجموع جداءات","جداء مجاميع"))
+    return ar?`SOP مجموع جداءات (AND ثم OR) وPOS جداء مجاميع (OR ثم AND). تتفقان على كل الإدخالات المعرّفة 0/1${R.dcs.length?"، وقد تختلفان على خلايا X لأن كلاً منهما يكملها بما يناسب تبسيطه":""}. عندك SOP بحرفيات ${R.litAfter} وPOS بحرفيات ${R.litPos}؛ الأقل حرفيات يعني مداخل بوابات أقل عادة.`
+             :`SOP is sum of products (AND then OR); POS is product of sums (OR then AND). They agree on every defined 0/1 input${R.dcs.length?", and may differ on X cells because each completes them to suit its own minimization":""}. Yours: SOP ${R.litAfter} literals, POS ${R.litPos}; fewer literals usually means fewer gate inputs.`;
+  if(has("بواب","verilog","vhdl","hdl")||wb("gate","gates"))
+    return ar?`دائرة SOP الدنيا عندك تحتاج ${R.gatesSop.gates} بوابات و${R.gatesSop.inputs} مدخل بوابة (منها ${R.gatesSop.nots} بوابات NOT)، باتفاقية NOT مشتركة وبوابة متعددة المداخل واحدة. كود Verilog/VHDL الكامل أسفل مخطط البوابات مولّد من الصيغة الدنيا نفسها.`
+             :`Your minimal SOP circuit needs ${R.gatesSop.gates} gates and ${R.gatesSop.inputs} gate inputs (${R.gatesSop.nots} of them NOT), counting one shared NOT per variable and multi-input gates as one. The full Verilog/VHDL under the diagram is generated from the same minimal expression.`;
+  if(has("لا يهم","don't care","dont care"))
+    return ar?`«لا يهم» X تعني أن الخرج غير مهم لهذا الإدخال (مثل أكواد BCD غير الصالحة 10–15)، فيستطيع التبسيط استعمالها لتكبير المجموعات دون إلزام بتغطيتها — النقطة الملوّنة على خلية X تعني أن مجموعة التغطية تمتد إليها فقط. عندك ${R.dcs.length} منها.`
+             :`Don't care X means the output is irrelevant for that input (like invalid BCD codes 10–15), so minimization may use it to enlarge groups without having to cover it — a coloured dot on an X cell only means a cover group extends into it. You have ${R.dcs.length}.`;
+  if(has("كيف أستخدم","كيف استخدم","طريقة الاستخدام","how do i use","how to use","how does this work"))
+    return ar?"اختر عدد المتغيرات، ثم انقر خلايا خريطة كارناف أو جدول الحقيقة (0 ← 1 ← X)، أو أدخل Σm وΣd، أو اكتب تعبيراً مثل A·B + ¬C. التبسيط والمخطط وكود Verilog يتحدثون فوراً، ويمكنك حفظ التصميم ومقارنته وتصدير JSON/CSV."
+             :"Pick the variable count, then click Karnaugh/truth-table cells (0 → 1 → X), type Σm and Σd, or write an expression like A·B + ¬C. Minimization, diagram and Verilog update instantly; save designs to compare and export JSON/CSV.";
+  return null;
+}
+async function sabAsk(q){
+  if(!q.trim())return;
+  sabAdd(q,"me");
+  const local=sabLocal(q);
+  if(local){sabAdd(local,"bot");return;} // local Q&A (may contain your function data) never leaves the device
+  const wait=sabAdd(lang==="ar"?"صابونة يفكّر… 🔴":"Sabouna is thinking… 🔴","bot");
+  try{
+    const ctrl=new AbortController();const to=setTimeout(()=>ctrl.abort(),45000);
+    const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,body:JSON.stringify({message:q,project:"logic-karnaugh-lab",lang,history:sabHistory.slice(-10)})});
+    clearTimeout(to);
+    const data=await res.json().catch(()=>({}));
+    if(res.ok&&typeof data.reply==="string"&&data.reply){wait.textContent=data.reply;sabHistory.push({role:"user",content:q},{role:"assistant",content:data.reply});}
+    else wait.textContent=(typeof data.error==="string"&&data.error)||(lang==="ar"?"عذراً، مساعد صابونة غير متاح حالياً. أسئلة المشروع والبيانات أجيب عنها محلياً دائماً.":"Sorry, the Sabouna assistant is currently unavailable. Project and data questions are always answered locally.");
+  }catch(e){wait.textContent=lang==="ar"?"عذراً، تعذّر الاتصال بمساعد صابونة الآن. أسئلة المشروع والبيانات أجيب عنها محلياً دائماً.":"Sorry, could not reach the Sabouna assistant now. Project and data questions are always answered locally.";}
+  $("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;
+}
+$("sabForm").addEventListener("submit",e=>{e.preventDefault();const v=$("sabInput").value;$("sabInput").value="";sabAsk(v);});
+function setSab(open){$("sabPanel").classList.toggle("open",open);$("sabBtn").setAttribute("aria-expanded",String(open));if(open){if(!$("sabMsgs").children.length)sabAdd(lang==="ar"?"أهلاً! أنا صابونة AI 🔴 أشرح لك التبسيط البولي وأقرأ نتيجتك الحالية. اسألني أي شيء.":"Hello! I am Sabouna AI 🔴 I explain Boolean minimization and read your current result. Ask me anything.","bot");$("sabInput").focus();}else $("sabBtn").focus();}
+$("sabBtn").addEventListener("click",()=>setSab(!$("sabPanel").classList.contains("open")));
+$("sabClose").addEventListener("click",()=>setSab(false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sabPanel").classList.contains("open"))setSab(false);});
+function moveEyes(e){
+  const b=$("sabBtn").getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
+  const dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy)||1;
+  const mx=Math.max(-3.2,Math.min(3.2,dx/d*3.2)),my=Math.max(-3.2,Math.min(3.2,dy/d*3.2));
+  document.querySelectorAll("#sabBtn .pupil").forEach(p=>p.style.transform=`translate(${mx}px,${my}px)`);
+}
+document.addEventListener("pointermove",moveEyes);
+document.addEventListener("pointerdown",moveEyes);
+
+/* ================= Init ================= */
+state={n:SAMPLES[0].n,vals:[...SAMPLES[0].vals]};
+applyLang();
+logEv("فُتح المشروع بمثال مقطع a في عارض 7 مقاطع","Opened with the 7-segment segment-a example");
+</script>
+</body>
+</html>
