@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مختبر الدوائر المنطقية وخرائط كارناف | Logic Circuit &amp; Karnaugh Lab — المبرمج مرتضى</title>
-<meta name="description" content="Real Boolean minimization in your browser: Quine-McCluskey prime implicants, essential implicants, exact minimal SOP/POS cover, Karnaugh maps, truth tables, gate circuit diagram and Verilog/VHDL export. By Programmer Mortada.">
+<title>مختبر الدوائر المنطقية وخرائط كارناف | Logic Circuit &amp; Karnaugh Lab — المطور مرتضى</title>
+<meta name="description" content="Real Boolean minimization in your browser: Quine-McCluskey prime implicants, essential implicants, exact minimal SOP/POS cover, Karnaugh maps, truth tables, gate circuit diagram and Verilog/VHDL export. By Developer Mortada.">
 <style>
 :root{--bg:#060b18;--bg2:#0c1531;--card:rgba(255,255,255,.06);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.14);--txt:#eef2ff;--mut:#a7b2d8;--acc:#7c5cff;--acc2:#00d4ff;--acc3:#ff4d6d;--ok:#2ee6a8;--warn:#ffc24d;--bad:#ff5d5d;--r:18px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
@@ -238,7 +238,7 @@ function renderLog(){$("logBox").innerHTML=logLines.map(l=>"<div>"+esc(l.time+" 
 
 /* ================= i18n ================= */
 const T={
-ar:{title:"مختبر الدوائر المنطقية وخرائط كارناف",sub:"تبسيط بولي حقيقي: Quine-McCluskey + تضمينات أولية وأساسية + تغطية دنيا دقيقة + خريطة كارناف + مخطط بوابات",credit:"المبرمج مرتضى / Programmer Mortada",langBtn:"English",
+ar:{title:"مختبر الدوائر المنطقية وخرائط كارناف",sub:"تبسيط بولي حقيقي: Quine-McCluskey + تضمينات أولية وأساسية + تغطية دنيا دقيقة + خريطة كارناف + مخطط بوابات",credit:"المطور مرتضى / Developer Mortada",langBtn:"English",
 dash:"لوحة التحكم الحقيقية",dashHint:"كل رقم محسوب فعلياً من دالتك الحالية وخوارزمية التبسيط — يتحدث فوراً مع كل نقرة، بلا أرقام زينة.",
 funcT:"1) دالتك المنطقية",funcHint:"انقر أي خلية في خريطة كارناف أو جدول الحقيقة للتبديل بين 0 و1 وX (لا يهم)، أو أدخل أرقام الحدود الصغرى، أو اكتب تعبيراً بولياً. كل الحساب محلي في متصفحك.",
 varsL:"عدد المتغيرات",mintermL:"الحدود الصغرى Σm (أرقام مفصولة بفواصل)",dcL:"لا يهم Σd (اختياري)",applyTerms:"طبّق الحدود",clear:"تصفير الكل",
@@ -262,7 +262,7 @@ verdictZero:"الدالة صفر دائماً (F = 0): لا حاجة لأي بو
 verdictOne:"الدالة واحد دائماً (F = 1): سلك مباشر إلى التغذية، بلا بوابات.",
 msgBadNums:"أرقام غير صالحة: استخدم أعداداً صحيحة بين 0 و",msgOverlap:"تداخل: الحد نفسه لا يمكن أن يكون 1 وX معاً — أزل التكرار.",msgExprErr:"خطأ في التعبير: ",msgApplied:"طُبّقت الدالة وأُعيد التبسيط.",msgCleared:"صُفّرت الدالة (F = 0).",msgCopied:"نُسخت الصيغة إلى الحافظة.",msgSaved:"حُفظ التصميم محلياً.",kmap6:"خريطة كارناف تُرسم حتى 5 متغيرات؛ مع 6 متغيرات يبقى تبسيط Quine-McCluskey وجدول الحقيقة كاملين ودقيقين.",
 foot:"هندسة كمبيوتر — كل الحساب محلي في متصفحك على دالتك الحقيقية"},
-en:{title:"Logic Circuit & Karnaugh Lab",sub:"Real Boolean minimization: Quine-McCluskey + prime & essential implicants + exact minimal cover + Karnaugh map + gate diagram",credit:"Programmer Mortada / المبرمج مرتضى",langBtn:"العربية",
+en:{title:"Logic Circuit & Karnaugh Lab",sub:"Real Boolean minimization: Quine-McCluskey + prime & essential implicants + exact minimal cover + Karnaugh map + gate diagram",credit:"Developer Mortada / المطور مرتضى",langBtn:"العربية",
 dash:"Live Real Dashboard",dashHint:"Every number is computed from your current function and the minimization algorithm — it updates instantly with every click, no decorative figures.",
 funcT:"1) Your Boolean function",funcHint:"Click any Karnaugh cell or truth-table row to cycle 0 → 1 → X (don't care), type minterm numbers, or write a Boolean expression. All computation is local in your browser.",
 varsL:"Number of variables",mintermL:"Minterms Σm (comma-separated)",dcL:"Don't cares Σd (optional)",applyTerms:"Apply terms",clear:"Clear all",
@@ -697,7 +697,7 @@ $("copySop").addEventListener("click",async()=>{try{await navigator.clipboard.wr
 $("copyHdl").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("hdlOut").textContent);flashBtn($("copyHdl"));}catch(e){showMsg($("hdlOut").textContent,true);}});
 function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
 $("expJson").addEventListener("click",()=>{
-  download("logic-karnaugh-result.json",JSON.stringify({variables:VARS.slice(0,R.n),minterms:R.minterms,dontCares:R.dcs,minimalSOP:R.sop,minimalPOS:R.pos,primeImplicants:R.pis.map(p=>termToSOP(p,R.n)),essential:R.essential.map(p=>termToSOP(p,R.n)),literalsBefore:R.litBefore,literalsAfter:R.litAfter,gates:R.gatesSop,verilog:"assign "+outName()+" = "+hdlExpr()+";",credit:"Programmer Mortada / المبرمج مرتضى"},null,2),"application/json");
+  download("logic-karnaugh-result.json",JSON.stringify({variables:VARS.slice(0,R.n),minterms:R.minterms,dontCares:R.dcs,minimalSOP:R.sop,minimalPOS:R.pos,primeImplicants:R.pis.map(p=>termToSOP(p,R.n)),essential:R.essential.map(p=>termToSOP(p,R.n)),literalsBefore:R.litBefore,literalsAfter:R.litAfter,gates:R.gatesSop,verilog:"assign "+outName()+" = "+hdlExpr()+";",credit:"Developer Mortada / المطور مرتضى"},null,2),"application/json");
   logEv("صُدّر JSON","JSON exported");
 });
 $("expCsv").addEventListener("click",()=>{
@@ -766,8 +766,8 @@ function sabLocal(q){
   const has=(...ws)=>ws.some(w=>s.includes(w));
   const wb=(...ws)=>ws.some(w=>new RegExp("\b"+w+"\b").test(s));
   if(has("مرحبا","السلام عليكم","هلا","hello")||wb("hi"))return ar?"أهلاً! أنا صابونة AI 🔴 اسألني عن التبسيط، أو خريطة كارناف، أو عن نتيجتك الحالية.":"Hello! I am Sabouna AI 🔴 Ask me about minimization, Karnaugh maps, or your current result.";
-  if(has("من صنع","من طور","من طوّر","who made","who built","who developed","المبرمج مرتضى"))
-    return ar?"صنعني وطوّرني المبرمج مرتضى، وهذا المشروع من مشاريعه اليومية في هندسة الكمبيوتر.":"I was made and developed by Programmer Mortada; this is one of his daily computer-engineering projects.";
+  if(has("من صنع","من طور","من طوّر","who made","who built","who developed","المطور مرتضى"))
+    return ar?"صنعني وطوّرني المطور مرتضى، وهذا المشروع من مشاريعه اليومية في هندسة الكمبيوتر.":"I was made and developed by Developer Mortada; this is one of his daily computer-engineering projects.";
   if(has("نتيجتي","نتيجة دالتي","my result","current result","دالتي الحالية"))
     return ar?`دالتك الحالية: ${R.n} متغيرات، حدود صغرى Σm(${R.minterms.join(", ")})${R.dcs.length?` ولا يهم Σd(${R.dcs.join(", ")})`:""}. الصيغة الدنيا SOP: ${outName()} = ${R.sop} (${R.cover.length} حدود، حرفيات ${R.litBefore} ← ${R.litAfter})، وPOS: ${outName()} = ${R.pos}. بوابات SOP الدنيا: ${R.gatesSop.gates}.`
              :`Your current function: ${R.n} variables, minterms Σm(${R.minterms.join(", ")})${R.dcs.length?`, don't cares Σd(${R.dcs.join(", ")})`:""}. Minimal SOP: ${outName()} = ${R.sop} (${R.cover.length} terms, literals ${R.litBefore} → ${R.litAfter}); POS: ${outName()} = ${R.pos}. Minimal SOP gates: ${R.gatesSop.gates}.`;

@@ -1,6 +1,6 @@
 # مختبر الدوائر المنطقية وخرائط كارناف | Logic Circuit & Karnaugh Lab
 
-**المبرمج مرتضى / Programmer Mortada** — هندسة كمبيوتر | Computer Engineering
+**المطور مرتضى / Developer Mortada** — هندسة كمبيوتر | Computer Engineering
 
 🔗 المعاينة الحية / Live preview: https://murtaza-omr.github.io/logic-karnaugh-lab/
 
@@ -50,4 +50,4 @@ A real Boolean minimization lab running entirely in your browser: Quine-McCluske
 - Instagram: [@hd34](https://instagram.com/hd34)
 - Phone: [+17633422732](tel:+17633422732) · [+447576061496](tel:+447576061496)
 
-**المبرمج مرتضى / Programmer Mortada**
+**المطور مرتضى / Developer Mortada**
